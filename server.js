@@ -14,7 +14,7 @@ console.log("MONGO_URI from .env:", process.env.MONGO_URI);
 const app = express();
 app.use(express.json());
 app.use(cors({
-  origin: ['https://url-shott.netlify.app', 'http://localhost:3000'],
+  origin: ['https://url-shott.netlify.app', 'http://localhost:3000', /\.netlify\.app$/],
   methods: ['GET', 'POST'],
   allowedHeaders: ['Content-Type']
 }));
