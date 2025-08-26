@@ -13,16 +13,28 @@ const app = express();
 app.use(express.json());
 
 // --- CORS setup ---
-app.use(cors({
-  origin: [
-    'https://url-shott.netlify.app',  // your frontend
-    'http://localhost:3000',          // local dev
-    /\.netlify\.app$/                 // allow any Netlify preview builds
-  ],
-  methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type']
-}));
 
+// const allowedOrigins = [
+//   "https://url-shott.netlify.app",
+//   "http://localhost:3000"
+// ];
+
+// app.use(cors({
+//   origin: function (origin, callback) {
+//     // Allow requests with no origin (like mobile apps or curl)
+//     if (!origin) return callback(null, true);
+
+//     if (allowedOrigins.includes(origin) || /\.netlify\.app$/.test(origin)) {
+//       callback(null, true);
+//     } else {
+//       callback(new Error("Not allowed by CORS"));
+//     }
+//   },
+//   methods: ["GET", "POST"],
+//   allowedHeaders: ["Content-Type"]
+// }));
+
+app.use(cors());
 // --- MongoDB Connection ---
 mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
@@ -55,16 +67,18 @@ app.post("/shorten", async (req, res) => {
     let url = await URL.findOne({ originalUrl });
     const baseUrl = process.env.BASE_URL || `https://${req.headers.host}`;
 
-    if (url) {
-      return res.json({ shortUrl: `${baseUrl}/${url.shortCode}` });
-    }
+    // if (url) {
+    //   return res.json({ shortUrl: `${baseUrl}/${url.shortCode}` });
+    // }
 
     // ✅ Create new short URL
     const shortCode = nanoid(6);
     const newUrl = new URL({ originalUrl, shortCode });
     await newUrl.save();
 
-    res.json({ shortUrl: `${baseUrl}/${shortCode}` });
+    // res.json({ shortUrl: `${baseUrl}/${shortCode}` });
+    res.json({ id: shortCode });
+
   } catch (error) {
     console.error("Shorten error:", error);
     res.status(500).json({ error: "Server error" });
@@ -72,6 +86,25 @@ app.post("/shorten", async (req, res) => {
 });
 
 // Redirect to original
+// app.get("/:shortCode", async (req, res) => {
+//   try {
+//     const { shortCode } = req.params;
+//     const url = await URL.findOne({ shortCode });
+
+//     if (url) {
+//       url.clicks++;
+//       await url.save();
+//       return res.redirect(url.originalUrl);
+//     } else {
+//       return res.status(404).json({ error: "URL not found" });
+//     }
+//   } catch (error) {
+//     console.error("Redirect error:", error);
+//     res.status(500).json({ error: "Server error" });
+//   }
+// });
+
+// send the original url for redirection
 app.get("/:shortCode", async (req, res) => {
   try {
     const { shortCode } = req.params;
@@ -80,7 +113,8 @@ app.get("/:shortCode", async (req, res) => {
     if (url) {
       url.clicks++;
       await url.save();
-      return res.redirect(url.originalUrl);
+      return res.status(200).json({ originalUrl: url.originalUrl, success: true });
+      // return res.redirect(url.originalUrl);
     } else {
       return res.status(404).json({ error: "URL not found" });
     }
