@@ -13,7 +13,11 @@ console.log("MONGO_URI from .env:", process.env.MONGO_URI);
 
 const app = express();
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+  origin: ['https://url-shott.netlify.app', 'http://localhost:3000'],
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type']
+}));
 
 
 // --- MongoDB Connection ---
@@ -100,6 +104,10 @@ app.get("/analytics/:shortCode", async (req, res) => {
   }
 });
 
+// Root route for testing
+app.get("/", (req, res) => {
+  res.send("✅ URL Shortener Backend is running!");
+});
 
 // --- Start Server ---
 const PORT = process.env.PORT || 5000;
