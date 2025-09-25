@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "name": "url-shortener",
   "version": "1.0.0",
   "type": "module",
@@ -22,3 +23,9 @@
 }
 
 
+=======
+  "dependencies": {
+    "url-shortener": "file:.."
+  }
+}
+>>>>>>> 71cefce3cbe8aa65d3045a9d4981960253e2590f
